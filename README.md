@@ -19,6 +19,8 @@ Then open http://localhost:8000. The page loads three.js and its font from the i
 
 ## Change a house
 
+The page is in Spanish: its text is in `template.html` and `build_site.py`, and the drawing labels are in `spanish.py`.
+
 Walls, rooms and furniture are in each house's `src/plan.py`. With Blender installed:
 
 ```

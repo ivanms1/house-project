@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>House models</title><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><link rel="icon" href="data:,">
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Modelos de casas</title><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><link rel="icon" href="data:,">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0e1716);--ink:light-dark(#14201f,#e9efec);--soft:light-dark(#4b5856,#a9b6b2);--line:light-dark(#d3dad7,#2d3a38);--sea:light-dark(#0d4a4e,#0a3639)}
@@ -15,13 +15,13 @@ article{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:24
 .touch{display:none}@media(pointer:coarse){.touch{display:block}.mouse{display:none}}
 @media(max-width:760px){article,.g{grid-template-columns:minmax(0,1fr)}#v{height:50svh}button{padding:0 13px}.intro p{font-size:18px}}
 </style></head><body>
-<header><div class="w"><h1>House models</h1><div class="b" id="houses" role="group" aria-label="Choose a house">{{TABS}}</div>
-<div id="v"><div id="msg" role="status">Loading the 3D model</div></div>
-<div class="b" id="lv" role="group" aria-label="Show levels"></div>
-<div class="b" id="cm" role="group" aria-label="Viewpoints"><button data-c="west">From the west</button><button data-c="east">From the east</button><button data-c="north">From the north</button><button data-c="top">From above</button></div>
-<p class="mouse">Drag to turn, scroll to zoom, right-drag to move.</p><p class="touch">Swipe sideways to turn, pinch to zoom. Swipe up or down to scroll the page.</p></div></header>
+<header><div class="w"><h1>Modelos de casas</h1><div class="b" id="houses" role="group" aria-label="Elegir una casa">{{TABS}}</div>
+<div id="v"><div id="msg" role="status">Cargando el modelo 3D</div></div>
+<div class="b" id="lv" role="group" aria-label="Mostrar pisos"></div>
+<div class="b" id="cm" role="group" aria-label="Puntos de vista"><button data-c="west">Desde el oeste</button><button data-c="east">Desde el este</button><button data-c="north">Desde el norte</button><button data-c="top">Desde arriba</button></div>
+<p class="mouse">Arrastra para girar, usa la rueda para acercar y arrastra con el botón derecho para mover.</p><p class="touch">Desliza hacia los lados para girar y pellizca para acercar. Desliza hacia arriba o abajo para recorrer la página.</p></div></header>
 <main>{{HOUSES}}</main>
-<dialog id="zoom" aria-label="Enlarged drawing"><button id="close">Close</button><div id="drawing"></div></dialog>
+<dialog id="zoom" aria-label="Plano ampliado"><button id="close">Cerrar</button><div id="drawing"></div></dialog>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 const $=id=>document.getElementById(id),msg=$('msg'),box=$('v'),HOUSES={{CONFIG}};
@@ -29,7 +29,7 @@ const HIDE={all:[],upper:['roof'],main:['roof','upper'],lower:['roof','upper','m
 let current=Object.keys(HOUSES)[0],viewer=null;
 const press=(id,key,value)=>document.querySelectorAll(`#${id} button`).forEach(b=>b.setAttribute('aria-pressed',b.dataset[key]===value));
 const choose=id=>{current=id;press('houses','h',id);document.querySelectorAll('[data-house]').forEach(e=>e.hidden=e.dataset.house!==id);
-  $('lv').innerHTML=[['all','Whole house'],...HOUSES[id].levels].map(([l,t])=>`<button data-l="${l}" aria-pressed="${l==='all'}">${t}</button>`).join('');viewer?.open(id)};
+  $('lv').innerHTML=[['all','Casa completa'],...HOUSES[id].levels].map(([l,t])=>`<button data-l="${l}" aria-pressed="${l==='all'}">${t}</button>`).join('');viewer?.open(id)};
 $('houses').onclick=e=>e.target.dataset.h&&choose(e.target.dataset.h);
 $('lv').onclick=e=>{const l=e.target.dataset.l;if(l){press('lv','l',l);viewer?.show(l)}};
 $('cm').onclick=e=>e.target.dataset.c&&viewer?.go(HOUSES[current].cams[e.target.dataset.c]);
@@ -48,13 +48,13 @@ async function createViewer(){
   const prepare=scene=>{const groups={},lit=new Set();scene.traverse(m=>{if(!m.isMesh)return;let n=m;while(n&&!/__|cypress|shrub|rock/.test(n.name))n=n.parent;const name=n?.name||'',g=name.includes('__')?name.split('__')[0]:'plant';(groups[g]??=[]).push(m);
     const mat=m.material,glass=/glass/.test(mat.name);m.castShadow=!glass;m.receiveShadow=true;if(glass)Object.assign(mat,{transparent:true,opacity:.3,depthWrite:false});if(mat.map&&!lit.has(mat)){lit.add(mat);mat.color.multiplyScalar(/grass/.test(mat.name)?1.15:1.75)}if(/leaf/.test(mat.name))mat.side=T.DoubleSide});return{scene,groups}};
   const show=l=>{if(!active)return;for(const[g,meshes]of Object.entries(active.groups))for(const m of meshes)m.visible=!HIDE[l].includes(g);const c=HOUSES[current];if(l!=='all')go([c.aim[0]-17,c.cut[l],-c.aim[2]+7])};
-  const load=id=>models[id]??=new GLTFLoader().loadAsync(`houses/${id}/house.glb`,e=>{if(current===id)msg.textContent=`Loading the 3D model, ${(e.loaded/1048576).toFixed(1)} MB received`}).then(g=>prepare(g.scene)).catch(e=>{delete models[id];throw e});
-  const open=async id=>{if(active){s.remove(active.scene);active=null}msg.hidden=false;msg.textContent='Loading the 3D model';
+  const load=id=>models[id]??=new GLTFLoader().loadAsync(`houses/${id}/house.glb`,e=>{if(current===id)msg.textContent=`Cargando el modelo 3D, ${(e.loaded/1048576).toFixed(1).replace('.',',')} MB recibidos`}).then(g=>prepare(g.scene)).catch(e=>{delete models[id];throw e});
+  const open=async id=>{if(active){s.remove(active.scene);active=null}msg.hidden=false;msg.textContent='Cargando el modelo 3D';
     try{const m=await load(id);if(current!==id)return;active=m;s.add(m.scene);msg.hidden=true;const c=HOUSES[id];aim.fromArray(c.aim);o.target.copy(aim);cam.position.fromArray(c.cams.west);flying=false;show(document.querySelector('#lv [aria-pressed=true]').dataset.l)}
-    catch(e){console.error(e);if(current===id)msg.textContent='The 3D model could not load. The drawings below show the same house.'}};
+    catch(e){console.error(e);if(current===id)msg.textContent='No se pudo cargar el modelo 3D. Los planos de abajo muestran la misma casa.'}};
   const size=()=>{const w=box.clientWidth,h=box.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?56:38;cam.updateProjectionMatrix()};new ResizeObserver(size).observe(box);size();
   const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let visible=true;new IntersectionObserver(e=>visible=e[0].isIntersecting).observe(box);
   r.setAnimationLoop(()=>{if(!visible)return;if(flying){const k=calm?1:.07;cam.position.lerp(goal,k);o.target.lerp(aim,k);if(cam.position.distanceTo(goal)<.05)flying=false}o.update();r.render(s,cam)});
   return{open,show,go}}
-try{viewer=await createViewer();viewer.open(current)}catch(e){console.error(e);msg.textContent='The 3D model could not load in this browser. The drawings below show the same house.'}
+try{viewer=await createViewer();viewer.open(current)}catch(e){console.error(e);msg.textContent='No se pudo cargar el modelo 3D en este navegador. Los planos de abajo muestran la misma casa.'}
 </script></body></html>
