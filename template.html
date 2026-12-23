@@ -1,0 +1,55 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>House models</title><link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1716);--ink:light-dark(#14201f,#e9efec);--soft:light-dark(#4b5856,#a9b6b2);--line:light-dark(#d3dad7,#2d3a38);--sea:light-dark(#0d4a4e,#0a3639)}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Hanken Grotesk",Helvetica,Arial,sans-serif;overflow-x:clip}[hidden]{display:none!important}
+img{display:block;width:100%}h1,h2,h3{font-weight:600;line-height:1.08;letter-spacing:-.01em;margin:0}h1{font-size:clamp(34px,5vw,48px)}h2{font-size:clamp(28px,4vw,38px)}h3{font-size:24px}p{margin:.6em 0 0;max-width:62ch}
+.w{max-width:1240px;margin:auto;padding:clamp(28px,4vw,56px) max(16px,2.5vw)}header{background:var(--sea);color:#fff}header .w{padding-block:28px 34px}
+#v{position:relative;height:min(74vh,740px);margin-top:18px;background:#bcd6dd;touch-action:none}#v canvas{display:block;width:100%;height:100%}#msg{position:absolute;inset:0;display:grid;place-items:center;color:#14201f;text-align:center;padding:20px;pointer-events:none}
+.b{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}button{font:500 16px/1 inherit;font-family:inherit;min-height:44px;padding:0 16px;border:1px solid #ffffff88;background:transparent;color:#fff;border-radius:4px;cursor:pointer}button[aria-pressed=true]{background:#fff;color:#0d4a4e}:focus-visible{outline:3px solid #7fc9cb;outline-offset:2px}
+.intro{display:flex;flex-wrap:wrap;gap:20px 48px;justify-content:space-between;align-items:end;padding-bottom:0}.intro p{margin:0;font-size:20px}dl{display:flex;flex-wrap:wrap;gap:14px 32px;margin:0}dl div{display:flex;flex-direction:column-reverse}dt{font-size:15px;color:var(--soft)}dd{margin:0;font-size:32px;font-weight:600;line-height:1.1}
+.paper{background:#fff;color:#14201f;padding:12px;border:1px solid var(--line)}.paper svg{display:block;width:100%;min-width:620px;height:auto}.scroll{overflow-x:auto}
+article{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:24px 36px;margin-top:36px}article img{margin-top:20px}
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 20px;margin-top:28px}figure{margin:0}figcaption{padding-top:8px;color:var(--soft);font-size:16px}.g .paper svg{min-width:0}
+@media(max-width:760px){article,.g{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header><div class="w"><h1>House models</h1><div class="b" id="houses" role="group" aria-label="Choose a house">{{TABS}}</div>
+<div id="v"><div id="msg" role="status">Loading the 3D model</div></div>
+<div class="b" id="lv" role="group" aria-label="Show levels"></div>
+<div class="b" id="cm" role="group" aria-label="Viewpoints"><button data-c="west">From the west</button><button data-c="east">From the east</button><button data-c="north">From the north</button><button data-c="top">From above</button></div>
+<p>Drag to turn, scroll or pinch to zoom, right-drag or use two fingers to move.</p></div></header>
+<main>{{HOUSES}}</main>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+const $=id=>document.getElementById(id),msg=$('msg'),box=$('v'),HOUSES={{CONFIG}};
+const HIDE={all:[],upper:['roof'],main:['roof','upper'],lower:['roof','upper','main','deck','plant']};
+let current=Object.keys(HOUSES)[0],viewer=null;
+const press=(id,key,value)=>document.querySelectorAll(`#${id} button`).forEach(b=>b.setAttribute('aria-pressed',b.dataset[key]===value));
+const choose=id=>{current=id;press('houses','h',id);document.querySelectorAll('[data-house]').forEach(e=>e.hidden=e.dataset.house!==id);
+  $('lv').innerHTML=[['all','Whole house'],...HOUSES[id].levels].map(([l,t])=>`<button data-l="${l}" aria-pressed="${l==='all'}">${t}</button>`).join('');viewer?.open(id)};
+$('houses').onclick=e=>e.target.dataset.h&&choose(e.target.dataset.h);
+$('lv').onclick=e=>{const l=e.target.dataset.l;if(l){press('lv','l',l);viewer?.show(l)}};
+$('cm').onclick=e=>e.target.dataset.c&&viewer?.go(HOUSES[current].cams[e.target.dataset.c]);
+choose(current);
+async function createViewer(){
+  const T=await import('three'),{OrbitControls}=await import('three/addons/controls/OrbitControls.js'),{GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');
+  const r=new T.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.NeutralToneMapping;box.prepend(r.domElement);
+  const s=new T.Scene();s.background=new T.Color('#bcd6dd');s.fog=new T.Fog('#bcd6dd',90,190);
+  const cam=new T.PerspectiveCamera(38,1,.3,400),o=new OrbitControls(cam,r.domElement);o.maxPolarAngle=1.52;o.minDistance=5;o.maxDistance=85;o.enableDamping=true;
+  s.add(new T.HemisphereLight('#dcecf5','#9a9a80',2.1));const sun=new T.DirectionalLight('#fff0d8',3.2);sun.position.set(-30,32,-26);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0004;sun.shadow.normalBias=.04;Object.assign(sun.shadow.camera,{left:-32,right:32,top:32,bottom:-32,near:1,far:110});s.add(sun);
+  const ground=new T.Mesh(new T.CircleGeometry(200,48),new T.MeshStandardMaterial({color:'#b5ab84',roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-5.2;s.add(ground);
+  const goal=new T.Vector3(),aim=new T.Vector3(),models={};let flying=false,active=null;
+  const go=p=>{goal.fromArray(p);flying=true};o.addEventListener('start',()=>flying=false);
+  const prepare=scene=>{const groups={},lit=new Set();scene.traverse(m=>{if(!m.isMesh)return;let n=m;while(n&&!/__|cypress|shrub|rock/.test(n.name))n=n.parent;const name=n?.name||'',g=name.includes('__')?name.split('__')[0]:'plant';(groups[g]??=[]).push(m);
+    const mat=m.material,glass=/glass/.test(mat.name);m.castShadow=!glass;m.receiveShadow=true;if(glass)Object.assign(mat,{transparent:true,opacity:.3,depthWrite:false});if(mat.map&&!lit.has(mat)){lit.add(mat);mat.color.multiplyScalar(/grass/.test(mat.name)?1.15:1.75)}if(/leaf/.test(mat.name))mat.side=T.DoubleSide});return{scene,groups}};
+  const show=l=>{if(!active)return;for(const[g,meshes]of Object.entries(active.groups))for(const m of meshes)m.visible=!HIDE[l].includes(g);const c=HOUSES[current];if(l!=='all')go([c.aim[0]-17,c.cut[l],-c.aim[2]+7])};
+  const load=id=>models[id]??=new GLTFLoader().loadAsync(`houses/${id}/house.glb`,e=>{if(current===id)msg.textContent=`Loading the 3D model, ${(e.loaded/1048576).toFixed(1)} MB received`}).then(g=>prepare(g.scene)).catch(e=>{delete models[id];throw e});
+  const open=async id=>{if(active){s.remove(active.scene);active=null}msg.hidden=false;msg.textContent='Loading the 3D model';
+    try{const m=await load(id);if(current!==id)return;active=m;s.add(m.scene);msg.hidden=true;const c=HOUSES[id];aim.fromArray(c.aim);o.target.copy(aim);cam.position.fromArray(c.cams.west);flying=false;show(document.querySelector('#lv [aria-pressed=true]').dataset.l)}
+    catch(e){console.error(e);if(current===id)msg.textContent='The 3D model could not load. The drawings below show the same house.'}};
+  const size=()=>{const w=box.clientWidth,h=box.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?56:38;cam.updateProjectionMatrix()};new ResizeObserver(size).observe(box);size();
+  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let visible=true;new IntersectionObserver(e=>visible=e[0].isIntersecting).observe(box);
+  r.setAnimationLoop(()=>{if(!visible)return;if(flying){const k=calm?1:.07;cam.position.lerp(goal,k);o.target.lerp(aim,k);if(cam.position.distanceTo(goal)<.05)flying=false}o.update();r.render(s,cam)});
+  return{open,show,go}}
+try{viewer=await createViewer();viewer.open(current)}catch(e){console.error(e);msg.textContent='The 3D model could not load in this browser. The drawings below show the same house.'}
+</script></body></html>
