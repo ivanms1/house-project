@@ -28,6 +28,6 @@ blender -b ../house.blend -P export_glb.py                     # makes house.glb
 blender -b ../house.blend -P render.py -- hero,living 80 1     # images, saved in renders/
 ```
 
-Copy new images into the house's `img` folder, then run `python3 build_site.py` from the top folder to rebuild `index.html`.
+Copy new images into the house's `img` folder (elevations and sections as `.webp`), then run `python3 build_site.py` from the top folder to rebuild `index.html`.
 
 These are concept designs, not construction drawings.

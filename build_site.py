@@ -44,11 +44,12 @@ def figure(src, caption):
 
 def section(house, first):
     data, base = drawings(house), f"houses/{house['id']}/img/"
-    svg = lambda s: re.sub(r'style="width:[\d.]+mm"', "", s).replace("../renders/", base)
+    svg = lambda s: re.sub(r'style="width:[\d.]+mm"', "", s).replace("../renders/", base).replace('.png"', '.webp"')
+    paper = lambda s, name: f'<div class="paper">{svg(s)}<button class="big" aria-label="Enlarge {html.escape(name)}">Enlarge</button></div>'
     floors = "".join(
-        f'<article><div><h3>{title}</h3><p>{text}</p><img loading="lazy" src="{base}doll_{level}.jpg" alt="Cutaway view, {title.lower()}"></div><div class="paper scroll">{svg(data["plans"][level])}</div></article>'
+        f'<article><div><h3>{title}</h3><p>{text}</p><img loading="lazy" src="{base}doll_{level}.jpg" alt="Cutaway view, {title.lower()}"></div>{paper(data["plans"][level], title + " plan")}</article>'
         for level, title, text in house["levels"])
-    sides = "".join(f'<figure><div class="paper scroll">{svg(data["elevations"][key])}</div><figcaption>{caption}</figcaption></figure>' for key, caption in ELEVATIONS)
+    sides = "".join(f'<figure>{paper(data["elevations"][key], caption)}<figcaption>{caption}</figcaption></figure>' for key, caption in ELEVATIONS)
     views = "".join(figure(f"{base}{name}.jpg", caption) for name, caption in house["views"])
     facts = "".join(f"<div><dt>{label}</dt><dd>{value}</dd></div>" for label, value in
                     ((f"enclosed, {len(house['levels'])} levels", f"{data['area']:.0f} m²"), ("bedrooms, one for guests", 5), ("bathrooms", house["bathrooms"])))

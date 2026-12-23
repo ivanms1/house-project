@@ -1,24 +1,27 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>House models</title><link rel="icon" href="data:,">
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>House models</title><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><link rel="icon" href="data:,">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0e1716);--ink:light-dark(#14201f,#e9efec);--soft:light-dark(#4b5856,#a9b6b2);--line:light-dark(#d3dad7,#2d3a38);--sea:light-dark(#0d4a4e,#0a3639)}
 *{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Hanken Grotesk",Helvetica,Arial,sans-serif;overflow-x:clip}[hidden]{display:none!important}
 img{display:block;width:100%}h1,h2,h3{font-weight:600;line-height:1.08;letter-spacing:-.01em;margin:0}h1{font-size:clamp(34px,5vw,48px)}h2{font-size:clamp(28px,4vw,38px)}h3{font-size:24px}p{margin:.6em 0 0;max-width:62ch}
 .w{max-width:1240px;margin:auto;padding:clamp(28px,4vw,56px) max(16px,2.5vw)}header{background:var(--sea);color:#fff}header .w{padding-block:28px 34px}
-#v{position:relative;height:min(74vh,740px);margin-top:18px;background:#bcd6dd;touch-action:none}#v canvas{display:block;width:100%;height:100%}#msg{position:absolute;inset:0;display:grid;place-items:center;color:#14201f;text-align:center;padding:20px;pointer-events:none}
+#v{position:relative;height:min(74vh,740px);min-height:240px;margin-top:18px;background:#bcd6dd}#v canvas{display:block;width:100%;height:100%}#msg{position:absolute;inset:0;display:grid;place-items:center;color:#14201f;text-align:center;padding:20px;pointer-events:none}
 .b{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}button{font:500 16px/1 inherit;font-family:inherit;min-height:44px;padding:0 16px;border:1px solid #ffffff88;background:transparent;color:#fff;border-radius:4px;cursor:pointer}button[aria-pressed=true]{background:#fff;color:#0d4a4e}:focus-visible{outline:3px solid #7fc9cb;outline-offset:2px}
 .intro{display:flex;flex-wrap:wrap;gap:20px 48px;justify-content:space-between;align-items:end;padding-bottom:0}.intro p{margin:0;font-size:20px}dl{display:flex;flex-wrap:wrap;gap:14px 32px;margin:0}dl div{display:flex;flex-direction:column-reverse}dt{font-size:15px;color:var(--soft)}dd{margin:0;font-size:32px;font-weight:600;line-height:1.1}
-.paper{background:#fff;color:#14201f;padding:12px;border:1px solid var(--line)}.paper svg{display:block;width:100%;min-width:620px;height:auto}.scroll{overflow-x:auto}
+.paper{position:relative;background:#fff;color:#14201f;padding:12px;border:1px solid var(--line)}.paper svg{display:block;width:100%;height:auto}.big,#close{color:#fff;background:#0d4a4e;border-color:#0d4a4e}.big{display:block;margin:10px 0 0 auto}
+dialog{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#fff;overflow:auto;overscroll-behavior:contain}dialog svg{display:block;width:max(1100px,100%);height:auto;padding:64px 12px 12px}#close{position:fixed;top:12px;right:12px}
 article{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:24px 36px;margin-top:36px}article img{margin-top:20px}
-.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 20px;margin-top:28px}figure{margin:0}figcaption{padding-top:8px;color:var(--soft);font-size:16px}.g .paper svg{min-width:0}
-@media(max-width:760px){article,.g{grid-template-columns:minmax(0,1fr)}}
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 20px;margin-top:28px}figure{margin:0}figcaption{padding-top:8px;color:var(--soft);font-size:16px}
+.touch{display:none}@media(pointer:coarse){.touch{display:block}.mouse{display:none}}
+@media(max-width:760px){article,.g{grid-template-columns:minmax(0,1fr)}#v{height:50svh}button{padding:0 13px}.intro p{font-size:18px}}
 </style></head><body>
 <header><div class="w"><h1>House models</h1><div class="b" id="houses" role="group" aria-label="Choose a house">{{TABS}}</div>
 <div id="v"><div id="msg" role="status">Loading the 3D model</div></div>
 <div class="b" id="lv" role="group" aria-label="Show levels"></div>
 <div class="b" id="cm" role="group" aria-label="Viewpoints"><button data-c="west">From the west</button><button data-c="east">From the east</button><button data-c="north">From the north</button><button data-c="top">From above</button></div>
-<p>Drag to turn, scroll or pinch to zoom, right-drag or use two fingers to move.</p></div></header>
+<p class="mouse">Drag to turn, scroll to zoom, right-drag to move.</p><p class="touch">Swipe sideways to turn, pinch to zoom. Swipe up or down to scroll the page.</p></div></header>
 <main>{{HOUSES}}</main>
+<dialog id="zoom" aria-label="Enlarged drawing"><button id="close">Close</button><div id="drawing"></div></dialog>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 const $=id=>document.getElementById(id),msg=$('msg'),box=$('v'),HOUSES={{CONFIG}};
@@ -31,11 +34,13 @@ $('houses').onclick=e=>e.target.dataset.h&&choose(e.target.dataset.h);
 $('lv').onclick=e=>{const l=e.target.dataset.l;if(l){press('lv','l',l);viewer?.show(l)}};
 $('cm').onclick=e=>e.target.dataset.c&&viewer?.go(HOUSES[current].cams[e.target.dataset.c]);
 choose(current);
+const zoom=$('zoom');document.querySelector('main').onclick=e=>{if(!e.target.classList.contains('big'))return;$('drawing').replaceChildren(e.target.parentElement.querySelector('svg').cloneNode(true));zoom.showModal();const f=zoom.scrollWidth-zoom.clientWidth;zoom.scrollTo(f*.35,0)};$('close').onclick=()=>zoom.close();
 async function createViewer(){
   const T=await import('three'),{OrbitControls}=await import('three/addons/controls/OrbitControls.js'),{GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');
   const r=new T.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.NeutralToneMapping;box.prepend(r.domElement);
   const s=new T.Scene();s.background=new T.Color('#bcd6dd');s.fog=new T.Fog('#bcd6dd',90,190);
-  const cam=new T.PerspectiveCamera(38,1,.3,400),o=new OrbitControls(cam,r.domElement);o.maxPolarAngle=1.52;o.minDistance=5;o.maxDistance=85;o.enableDamping=true;
+  const cam=new T.PerspectiveCamera(38,1,.3,400),o=new OrbitControls(cam,r.domElement);o.maxPolarAngle=1.52;o.minDistance=5;o.maxDistance=85;o.enableDamping=true;if(matchMedia('(pointer:coarse)').matches)r.domElement.style.touchAction='pan-y'; // vertical swipes scroll the page
+  
   s.add(new T.HemisphereLight('#dcecf5','#9a9a80',2.1));const sun=new T.DirectionalLight('#fff0d8',3.2);sun.position.set(-30,32,-26);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0004;sun.shadow.normalBias=.04;Object.assign(sun.shadow.camera,{left:-32,right:32,top:32,bottom:-32,near:1,far:110});s.add(sun);
   const ground=new T.Mesh(new T.CircleGeometry(200,48),new T.MeshStandardMaterial({color:'#b5ab84',roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-5.2;s.add(ground);
   const goal=new T.Vector3(),aim=new T.Vector3(),models={};let flying=false,active=null;
